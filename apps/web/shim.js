@@ -1065,6 +1065,7 @@ import { installAnalyticsRegionGuard } from './analytics-region-guard.js';
             sessionId: parsed.sessionId,
             requestId: parsed.requestId,
             reason: parsed.reason,
+            ...(typeof parsed.withdrawalReason === 'string' ? { withdrawalReason: parsed.withdrawalReason } : {}),
           });
         } else if (parsed.type === 'plugin_push') {
           const subscriber = {
@@ -1082,6 +1083,8 @@ import { installAnalyticsRegionGuard } from './analytics-region-guard.js';
             'maker:auth:state-changed': 'maker.auth.onStateChanged',
             'maker:auth:login-progress': 'maker.auth.onLoginProgress',
             'model-access:status-change': 'modelAccess.onStatusChange',
+            'maker:provider:changed': 'maker.onProvidersChanged',
+            'maker:bot-profile:changed': 'maker.onBotProfileChanged',
             'maker:codex-runtime-route-changed': 'maker.onCodexRuntimeRouteChanged',
             'maker:session-credential-switch-applied': 'maker.onSessionCredentialSwitchApplied',
             'maker:session-credential-switch-failed': 'maker.onSessionCredentialSwitchFailed',
@@ -1136,6 +1139,7 @@ import { installAnalyticsRegionGuard } from './analytics-region-guard.js';
           return;
         } else if (parsed.type === 'project_aliases_changed') {
           emit('localDb.projectAliases.onChanged');
+          if (parsed.catalogChanged === true) emit('localDb.recentWorkdirs.onChanged', {});
         } else {
           const event = parsed.event ?? {
             type: parsed.type,
